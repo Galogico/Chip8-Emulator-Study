@@ -8,9 +8,9 @@ pub struct Display {
 
 fn convert_to_bin(number: u8, word_size: u8) -> Vec<u8> {
     let mut result: Vec<u8> = [0].repeat(word_size as usize);
-    let mut n = number as u32;
+    let mut n = number as u128;
     for i in (0..word_size).rev() {
-        let q: u32 = 2_u32.pow(i as u32);
+        let q: u128 = 2_u128.pow(i as u32);
         if n >= q {
             n -= q;
             result[i as usize] = 1;
