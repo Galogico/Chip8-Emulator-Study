@@ -29,7 +29,9 @@ fn print_row(row: Vec<&str>) {
         }
     }
     println!(" ");
+
 }
+
 
 impl Display {
     pub fn new(height: u8, width: u8) -> Self {
