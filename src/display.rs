@@ -37,9 +37,7 @@ fn print_row(row: Vec<&str>) {
         }
     }
     println!(" ");
-
 }
-
 
 impl Display {
     pub fn new(height: u8, width: u8) -> Self {
@@ -54,7 +52,7 @@ impl Display {
     }
     fn new_screen(height: u8, width: u8) -> Vec<Vec<u8>> {
         let mut screen: Vec<Vec<u8>> = Vec::new();
-        let row = Vec::from([0].repeat(width.into()));
+        let row = [0].repeat(width.into());
         for _ in 0..height {
             screen.push(row.clone())
         }
@@ -68,11 +66,19 @@ impl Display {
             }
         }
     }
-    pub fn draw(&mut self, mut sprite: Vec<u8>) {
-        sprite.reverse();
-        for i in self.cursor.y..self.height {
-            for j in self.cursor.x..self.width {
-                self.screen[i as usize][j as usize] ^= sprite.pop().unwrap_or(0);
+    pub fn draw(&mut self, sprite: Vec<u8>) {
+        for sprite_byte in sprite {
+            let bits: Vec<u8> = convert_to_bin(sprite_byte, 8);
+            for bit in bits {
+                self.screen[self.cursor.y as usize][self.cursor.x as usize] ^= bit;
+                self.cursor.x += 1;
+                if self.cursor.x == self.width {
+                    self.cursor.y += 1;
+                    self.cursor.x = 0;
+                }
+                if self.cursor.y == self.height {
+                    self.cursor.y = 0;
+                }
             }
         }
     }
@@ -143,19 +149,25 @@ mod tests {
     }
     #[test]
     fn test_create_display() {
-        let display = Display::new(
-            8,
-            8,
-        );
+        let display = Display::new(8, 8);
         assert_eq!(display.screen.len(), 8);
     }
     #[test]
     fn test_draw_sprite() {
-        let display = Display::new(
-            8,
-            8,
-        );
-        let sprite = 
-        display.draw()
+        let mut display = Display::new(8, 8);
+        let test_screen = [
+            [0, 0, 0, 0, 0, 0, 0, 1],
+            [0, 0, 0, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+        ];
+        let sprite: Vec<u8> = Vec::from([0x01, 0x02]);
+        println!("Draw ===============");
+        display.draw(sprite);
+        assert_eq!(display.screen, test_screen);
     }
 }
