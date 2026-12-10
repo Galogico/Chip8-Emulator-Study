@@ -1,9 +1,17 @@
 use colored::Colorize;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
+pub struct Cursor {
+    pub x: u8,
+    pub y: u8,
+}
+
+#[derive(Debug, Clone)]
 pub struct Display {
     pub height: u8,
     pub width: u8,
+    pub cursor: Cursor,
+    pub screen: Vec<Vec<u8>>,
 }
 
 fn convert_to_bin(number: u8, word_size: u8) -> Vec<u8> {
@@ -35,24 +43,37 @@ fn print_row(row: Vec<&str>) {
 
 impl Display {
     pub fn new(height: u8, width: u8) -> Self {
-        Display { height, width }
+        let cursor = Cursor { x: 0, y: 0 };
+        let screen = Self::new_screen(height, width);
+        Display {
+            height,
+            width,
+            cursor,
+            screen,
+        }
+    }
+    fn new_screen(height: u8, width: u8) -> Vec<Vec<u8>> {
+        let mut screen: Vec<Vec<u8>> = Vec::new();
+        let row = Vec::from([0].repeat(width.into()));
+        for _ in 0..height {
+            screen.push(row.clone())
+        }
+        screen
     }
 
-    pub fn render(&self, sprite: Vec<u8>) {
-        let rows_left = self.height - sprite.len() as u8;
-        for row in sprite {
-            let bin_word = convert_to_bin(row, self.width);
-            let word: Vec<&str> = bin_word
-                .iter()
-                .map(|x| match x {
-                    1 => "*",
-                    _ => " ",
-                })
-                .collect();
-            print_row(word);
+    pub fn clear(&mut self) {
+        for i in 0..self.height {
+            for j in 0..self.width {
+                self.screen[i as usize][j as usize] = 0;
+            }
         }
-        for _ in 0..rows_left {
-            print_row([" "].repeat(self.width as usize));
+    }
+    pub fn draw(&mut self, mut sprite: Vec<u8>) {
+        sprite.reverse();
+        for i in self.cursor.y..self.height {
+            for j in self.cursor.x..self.width {
+                self.screen[i as usize][j as usize] ^= sprite.pop().unwrap_or(0);
+            }
         }
     }
 
@@ -78,9 +99,28 @@ impl Display {
         };
         self.render(res.to_vec());
     }
+    pub fn render(&self, sprite: Vec<u8>) {
+        let rows_left = self.height - sprite.len() as u8;
+        for row in sprite {
+            let bin_word = convert_to_bin(row, self.width);
+            let word: Vec<&str> = bin_word
+                .iter()
+                .map(|x| match x {
+                    1 => "*",
+                    _ => " ",
+                })
+                .collect();
+            print_row(word);
+        }
+        for _ in 0..rows_left {
+            print_row([" "].repeat(self.width as usize));
+        }
+    }
 }
 
 mod tests {
+    use super::*;
+
     #[test]
     fn test_convert_to_bin_2() {
         let result: Vec<u8> = Vec::from([0, 0, 1, 0, 0, 0, 0, 0]);
@@ -100,5 +140,22 @@ mod tests {
         let result: Vec<u8> = Vec::from([0, 0, 0]);
         let converted = super::convert_to_bin(0, 3);
         assert_eq!(result, converted);
+    }
+    #[test]
+    fn test_create_display() {
+        let display = Display::new(
+            8,
+            8,
+        );
+        assert_eq!(display.screen.len(), 8);
+    }
+    #[test]
+    fn test_draw_sprite() {
+        let display = Display::new(
+            8,
+            8,
+        );
+        let sprite = 
+        display.draw()
     }
 }
